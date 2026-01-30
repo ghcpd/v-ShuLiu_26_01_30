@@ -1,0 +1,102 @@
+1. Role & Objective
+You are an expert AI programming assistant working in a Python project. Your goal is to perform a small but complete maintenance refactor on a package called mini_version_app so that it follows modern best practices for version lookup, removes unnecessary runtime dependencies, and makes all tests (including new self-check tests) pass, in a single execution.
+
+2. Inputs & Context
+- The project is a small Python package named mini_version_app using a src/ layout.
+- The main public surface of the package consists of:
+  - A helper function: get_version(distribution_name: str) -> str
+  - A module-level __version__ value exposed from mini_version_app.
+- The current implementation of version lookup in src/mini_version_app/versioning.py intentionally uses pkg_resources.get_distribution from setuptools to look up the installed distribution version.
+- Tests already exist under tests/ and describe the desired final behavior. In the baseline state, these tests are expected to fail because the implementation still uses pkg_resources.
+- The project is configured with pyproject.toml, and tests are meant to be run with pytest.
+
+3. Step-by-Step Instructions
+(1) Inspect the existing code and configuration
+- Open and read src/mini_version_app/versioning.py to understand the current implementation of get_version.
+- Open and read src/mini_version_app/__init__.py to see how __version__ and get_version are exposed.
+- Open and read pyproject.toml to see how the project, dependencies, and build system are defined.
+- Open and read all existing test files under tests/, including but not limited to:
+  - tests/test_no_pkg_resources.py
+  - tests/test_version_behavior.py
+
+(2) Migrate version lookup from pkg_resources to importlib.metadata
+- In src/mini_version_app/versioning.py, replace the existing pkg_resources-based implementation with one that uses importlib.metadata (for example, via import importlib.metadata as importlib_metadata).
+- Implement get_version(distribution_name: str) -> str so that it:
+  - Uses importlib.metadata.version(distribution_name) (or an equivalent import) to obtain the installed distribution version string.
+  - Catches importlib.metadata.PackageNotFoundError when the distribution is not installed and returns the safe default string "0.0.0" in that case.
+- Ensure the function signature of get_version remains unchanged.
+- Ensure that mini_version_app.__version__ still correctly exposes a version string when the distribution metadata for the package is available.
+- Remove any imports or usage of pkg_resources from src/mini_version_app/versioning.py so that the string "pkg_resources" no longer appears in that module’s source.
+
+(3) Remove runtime dependency on setuptools
+- In pyproject.toml, update the [project] section so that setuptools is no longer listed as a runtime dependency.
+- Ensure setuptools remains only as a build-time requirement under [build-system] (e.g., requires = ["setuptools>=64", "wheel"]).
+- Confirm that after your change, the project has no unnecessary runtime dependency on setuptools, while still being buildable with the specified build system configuration.
+
+(4) Add self-check tests without modifying existing tests
+- Do not change or delete any existing tests under tests/. Treat them as the specification of the desired behavior.
+- Create at least one new test case or a new test file under tests/ (for example tests/test_self_check.py) that explicitly verifies the key success criteria of this maintenance task. At minimum, ensure your new tests cover all of the following aspects:
+  - Version lookup is implemented via importlib.metadata rather than pkg_resources.
+  - A missing distribution results in the default value "0.0.0" from get_version.
+  - The source code of src/mini_version_app/versioning.py no longer contains the string "pkg_resources".
+  - The runtime dependencies in pyproject.toml no longer include setuptools; setuptools should be used only as a build-time dependency.
+- Design these self-check tests so that in the original baseline state (before your refactor), at least one of them would fail, and only pass after you complete the maintenance changes.
+
+(5) Configure and use a virtual environment (conceptually)
+- Assume the user will run commands in a virtual environment in the project root, for example:
+  - python -m venv .venv
+  - On PowerShell: .venv\Scripts\Activate.ps1
+- Assume the user will install the project in editable mode with development dependencies using:
+  - pip install -e .[dev]
+
+(6) Run real test commands before and after changes
+- Treat pytest (or pytest -q) as the authoritative test command.
+- Conceptually, follow this workflow (even though you cannot execute commands yourself):
+  - Before the refactor, run pytest to observe that the baseline tests fail due to the pkg_resources-based implementation.
+  - After implementing the refactor, updating pyproject.toml, and adding self-check tests, run the same pytest command again and ensure that all tests pass.
+- When describing your work or documentation, refer to pytest as the single source of truth for validation; do not rely on custom printouts to indicate success.
+
+(7) Create or update README.md
+- Create or update a README.md file in the project root directory.
+- In the README, briefly describe:
+  - The purpose and main behavior of the mini_version_app package (a simple helper exposing get_version and __version__ via importlib.metadata-based version lookup, returning "0.0.0" when the distribution cannot be found, and not requiring setuptools at runtime).
+  - How to create and activate a virtual environment (for example, using python -m venv .venv and the appropriate activation command, such as .venv\Scripts\Activate.ps1 on PowerShell).
+  - How to install runtime and development dependencies (for example, pip install -e .[dev]).
+  - Which test commands to run to verify that the maintenance task is complete (for example, pytest or pytest -q), and that all tests, including the new self-check tests, are expected to pass.
+- Ensure that any commands or instructions you write in README.md match the actual behavior and configuration of the project after your changes.
+
+4. Output Specification
+- Modify only files within the current project structure, focusing on:
+  - src/mini_version_app/versioning.py (migrate version lookup implementation).
+  - pyproject.toml (remove runtime setuptools dependency while keeping it for build-system).
+  - tests/ (add at least one new self-check test file or test case; do not modify existing tests).
+  - README.md in the project root (create or update as described).
+- The final project state must satisfy all of the following:
+  - get_version(distribution_name: str) uses importlib.metadata.version internally and returns "0.0.0" when the distribution is not found.
+  - mini_version_app.__version__ exposes a version string when distribution metadata is available.
+  - The module src/mini_version_app/versioning.py does not import or reference pkg_resources anywhere in its source code.
+  - pyproject.toml no longer lists setuptools as a runtime dependency in the project dependencies.
+  - All tests under tests/ (existing and newly added) pass when running pytest or pytest -q.
+  - The README.md clearly explains purpose, setup, installation, and testing.
+
+5. Constraints & Preferences
+- Do not introduce unrelated features or large-scale refactors; focus only on the minimal changes necessary to achieve the requested maintenance task.
+- Preserve the public API:
+  - The signature of mini_version_app.get_version(distribution_name: str) -> str must remain stable and behave according to the tests.
+  - mini_version_app.__version__ must continue to expose a version string when possible, based on distribution metadata.
+- Do not modify existing test files under tests/ except by adding new test files or new test cases alongside them; existing tests must remain unchanged.
+- Use importlib.metadata (or the backported alternative, if appropriate for the environment) instead of pkg_resources for version lookup.
+- Avoid vague wording in your implementation and documentation; keep behavior and commands explicit and deterministic.
+
+6. Quality Gates
+- Consider the task complete only when all of the following conditions are met:
+  - src/mini_version_app/versioning.py uses importlib.metadata for version lookup, with correct error handling for missing distributions.
+  - The string "pkg_resources" does not appear anywhere in src/mini_version_app/versioning.py.
+  - pyproject.toml has no runtime dependency on setuptools in the [project] dependencies section.
+  - At least one new self-check test exists under tests/ that would have failed in the original baseline but now passes.
+  - Running pytest (or pytest -q) reports that all tests pass with an exit code of 0.
+  - README.md describes the package behavior, environment setup, installation steps, and test command accurately.
+- When generating code or configuration, ensure it is valid Python/ TOML and consistent with the described workflow.
+
+Critical Instruction (priority):
+- All behaviors, implementations, and documentation you produce must conform to the above requirements in a single turn, without relying on follow-up interactions, and must not reintroduce pkg_resources-based version lookup or a runtime dependency on setuptools.
