@@ -1,0 +1,251 @@
+User: ## Background
+
+This repository contains a small Python package called
+`mini_version_app`, organised with a `src/` layout. The package exposes
+one helper function, `get_version(distribution_name)`, and a
+module-level `__version__` value.
+
+The current implementation in `src/mini_version_app/versioning.py`
+**intentionally uses `pkg_resources.get_distribution` from
+`setuptools`** to look up the installed distribution version. This
+incurs an unnecessary runtime dependency and is not the recommended
+approach for modern Python versions.
+
+The tests under `tests/` are already written against the *desired
+final behaviour*:
+
+- they monkeypatch and assert calls to `importlib.metadata.version`;
+- they include a test that verifies the module source does **not**
+  contain the string `"pkg_resources"`;
+- therefore, in the starting baseline state, the test suite is
+  expected to fail.
+
+Your task is to perform a small maintenance refactor so that the
+package follows current best practices and all existing tests pass.
+
+## Task
+
+Without changing the observable public behaviour, complete the
+following maintenance steps:
+
+1. **Migrate version lookup to `importlib.metadata`**
+   - Update `src/mini_version_app/versioning.py` so that
+     `get_version(distribution_name: str) -> str` uses
+     `importlib.metadata.version` (or an equivalent import) to obtain
+     the installed version string.
+   - When the distribution cannot be found, catch
+     `importlib.metadata.PackageNotFoundError` and return the safe
+     default string `"0.0.0"`.
+   - Keep the function signature unchanged and ensure that
+     `mini_version_app.__version__` still works correctly.
+
+2. **Remove the runtime dependency on `pkg_resources` / `setuptools`**
+   - After your refactor, `src/mini_version_app/versioning.py` must no
+     longer import or use `pkg_resources`.
+   - The test `tests/test_no_pkg_resources.py` enforces this by
+     inspecting the module's source code.
+   - Update `pyproject.toml` so that:
+     - `setuptools` is no longer listed as a runtime dependency;
+     - it remains only in the `[build-system]` section as a build-time
+       requirement.
+
+3. **Make all tests pass and add a self-check test**
+   - Do not modify any existing tests under `tests/`; instead, change
+     the implementation and configuration so they pass as written.
+   - In addition, create **at least one new test case or a new test
+     file** under `tests/` that acts as a self-check for the key
+     success criteria of this prompt, for example:
+     - version lookup is implemented via `importlib.metadata`;
+     - a missing distribution results in the default value
+       `"0.0.0"`;
+     - the source code no longer contains `"pkg_resources"`;
+     - unnecessary runtime dependencies on `setuptools` have been
+       removed.
+   - Ideally, this new self-check test should fail in the initial
+     baseline state and pass only after you complete the maintenance
+     changes.
+
+4. **Run real test commands until everything is green**
+   - Recommended local command: `pytest` (or `pytest -q`).
+   - You must **actually run** the test command(s) in a terminal and
+     re-run the same command before and after your changes until all
+     tests pass.
+   - It is not allowed to fake success by printing custom messages;
+     the source of truth must be the real output and exit status of
+     the test framework.
+
+5. **Create or update the README**
+   - Create or update a `README.md` file in the current project root
+     directory. It should briefly describe:
+     - the purpose and main behaviour of this package;
+     - how to create and activate a virtual environment;
+     - how to install runtime / development dependencies;
+     - which test commands to run to verify that the maintenance task
+       is complete.
+   - Make sure the commands documented in the README match the actual
+     behaviour of the project.
+
+## Constraints
+
+- **No unrelated features**: focus on the minimum changes necessary to
+  complete the maintenance task.
+- **Stable public API**:
+  - `mini_version_app.get_version(distribution_name: str) -> str`
+    should satisfy the expectations encoded in the tests;
+  - `mini_version_app.__version__` should continue to expose a version
+    string when the distribution metadata is available.
+- **Do not edit existing tests**: if an existing test fails, treat it
+  as a specification of the required behaviour and adjust the code /
+  config instead. You are allowed to add new self-check tests under
+  `tests/`.
+- Small helper functions or light refactors are allowed, but avoid
+  large-scale restructuring.
+
+## Suggested local workflow
+
+1. Create and activate a virtual environment in the project root (you
+  are expected to run all installation and test commands inside this
+  virtual environment):
+
+   ```bash
+   python -m venv .venv
+   # On PowerShell:
+   .venv\\Scripts\\Activate.ps1
+   ```
+
+2. Inside the activated virtual environment, install the project in
+  editable mode with dev dependencies:
+
+   ```bash
+   pip install -e .[dev]
+   ```
+
+3. Run the test suite to observe the failing baseline state:
+
+   ```bash
+   pytest
+   ```
+
+4. Implement the changes described above, add your self-check test(s)
+  and re-run the same test command until everything passes.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/src/mini_version_app/versioning.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/pyproject.toml)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/tests/test_version_behavior.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/tests/test_no_pkg_resources.py)
+
+Ran terminal command: python -m venv .venv
+
+Ran terminal command: .\.venv\Scripts\Activate.ps1
+
+Ran terminal command: pip install -e .[dev]
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0130\\oswe-large-m5a1s120-low"
+}
+
+Creating a Virtual Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0130\\oswe-large-m5a1s120-low"
+}
+
+Ran terminal command: C:/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/.venv-1/Scripts/python.exe -m pip install -e .[dev]
+
+Ran terminal command: C:/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/.venv-1/Scripts/python.exe -m pytest
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/src/mini_version_app/__init__.py)
+
+
+
+
+```
+
+```
+
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/src/mini_version_app/versioning.py)
+
+
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/tests/test_self_check_metadata.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/pyproject.toml)
+
+Ran terminal command: C:/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/.venv-1/Scripts/python.exe -m pip install -e .[dev]
+
+Ran terminal command: C:/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/.venv-1/Scripts/python.exe -m pytest
+
+## ✅ Summary of Changes
+- 🔁 **Migrated version lookup to `importlib.metadata`** in versioning.py, returning `"0.0.0"` on `PackageNotFoundError` and removing all `pkg_resources` references.
+- 🧹 **Removed runtime `setuptools` dependency** from `[project].dependencies` in pyproject.toml; it remains only under `[build-system]`.
+- 🧪 **Added self-check tests** in test_self_check_metadata.py to verify:
+  - `importlib.metadata.version` is used,
+  - missing distributions return `"0.0.0"`,
+  - source contains no `pkg_resources`,
+  - `setuptools` is absent from runtime dependencies but present in build requirements.
+- 🧾 **Created README.md** with setup, installation, and test instructions matching actual project behaviour.
+
+---
+
+## 🔧 Files Touched
+- ✏️ versioning.py — switched to `importlib.metadata`, removed `pkg_resources` mentions.
+- ✏️ pyproject.toml — `dependencies = []` (runtime), kept `setuptools` in build-system.
+- ➕ test_self_check_metadata.py — new self-check test suite.
+- 📄 README.md — added project overview & commands.
+
+---
+
+## ✅ Test Results
+> All tests pass after changes.
+
+- 📌 **Command run (before changes):** `python -m pytest` → 2 failed (expected baseline failures)
+- 📌 **Command run (after changes):**  
+  `C:/Users/v-shuliu1/test/0130/oswe-large-m5a1s120-low/.venv-1/Scripts/python.exe -m pytest`  
+  ✅ **Result:** `7 passed in 0.09s`
+
+---
+
+## 🧪 New Self-Check Highlights (test_self_check_metadata.py)
+- Verifies `versioning.get_version` uses `importlib.metadata.version` (monkeypatched).
+- Confirms `"0.0.0"` returned on `PackageNotFoundError`.
+- Ensures `"pkg_resources"` absent from source; `"importlib.metadata"` present.
+- Asserts pyproject.toml has **no runtime `setuptools` dependency**, while build-system still requires it.
+
+---
+
+## 📘 How to Run Locally (from README.md)
+```powershell
+# Create & activate venv (Windows PowerShell)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install editable with dev deps
+pip install -e .[dev]
+
+# Run tests
+pytest
+```
+> On macOS/Linux: `source .venv/bin/activate`
+
+---
+
+## 🔍 Notes
+- Public API remains stable: `mini_version_app.get_version(...)` and `mini_version_app.__version__` continue to work.
+- No `pkg_resources` strings remain in source, satisfying test_no_pkg_resources.py.
+
+🎉 Everything is green.
+
+Made changes.

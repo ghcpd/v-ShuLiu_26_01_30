@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/mini_version_app/__init__.py
+src/mini_version_app/versioning.py
+src/mini_version_app.egg-info/PKG-INFO
+src/mini_version_app.egg-info/SOURCES.txt
+src/mini_version_app.egg-info/dependency_links.txt
+src/mini_version_app.egg-info/requires.txt
+src/mini_version_app.egg-info/top_level.txt
+tests/test_no_pkg_resources.py
+tests/test_self_check_metadata.py
+tests/test_version_behavior.py
