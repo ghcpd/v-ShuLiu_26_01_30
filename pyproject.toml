@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mini-version-app"
+version = "0.1.0"
+description = "Small example project for a maintenance task around version metadata."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Example Maintainer", email = "maintainer@example.com" }]
+dependencies = [
+	# Baseline still depends on setuptools because versioning.py
+	# uses pkg_resources. One of the tasks is to remove this runtime
+	# dependency once the implementation is migrated to
+	# importlib.metadata.
+	"setuptools",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+"Homepage" = "https://example.invalid/mini-version-app"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-q"
+testpaths = ["tests"]
