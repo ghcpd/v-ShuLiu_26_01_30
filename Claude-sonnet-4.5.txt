@@ -1,0 +1,288 @@
+User: ## Background
+
+This repository contains a small Python package called
+`mini_version_app`, organised with a `src/` layout. The package exposes
+one helper function, `get_version(distribution_name)`, and a
+module-level `__version__` value.
+
+The current implementation in `src/mini_version_app/versioning.py`
+**intentionally uses `pkg_resources.get_distribution` from
+`setuptools`** to look up the installed distribution version. This
+incurs an unnecessary runtime dependency and is not the recommended
+approach for modern Python versions.
+
+The tests under `tests/` are already written against the *desired
+final behaviour*:
+
+- they monkeypatch and assert calls to `importlib.metadata.version`;
+- they include a test that verifies the module source does **not**
+  contain the string `"pkg_resources"`;
+- therefore, in the starting baseline state, the test suite is
+  expected to fail.
+
+Your task is to perform a small maintenance refactor so that the
+package follows current best practices and all existing tests pass.
+
+## Task
+
+Without changing the observable public behaviour, complete the
+following maintenance steps:
+
+1. **Migrate version lookup to `importlib.metadata`**
+   - Update `src/mini_version_app/versioning.py` so that
+     `get_version(distribution_name: str) -> str` uses
+     `importlib.metadata.version` (or an equivalent import) to obtain
+     the installed version string.
+   - When the distribution cannot be found, catch
+     `importlib.metadata.PackageNotFoundError` and return the safe
+     default string `"0.0.0"`.
+   - Keep the function signature unchanged and ensure that
+     `mini_version_app.__version__` still works correctly.
+
+2. **Remove the runtime dependency on `pkg_resources` / `setuptools`**
+   - After your refactor, `src/mini_version_app/versioning.py` must no
+     longer import or use `pkg_resources`.
+   - The test `tests/test_no_pkg_resources.py` enforces this by
+     inspecting the module's source code.
+   - Update `pyproject.toml` so that:
+     - `setuptools` is no longer listed as a runtime dependency;
+     - it remains only in the `[build-system]` section as a build-time
+       requirement.
+
+3. **Make all tests pass and add a self-check test**
+   - Do not modify any existing tests under `tests/`; instead, change
+     the implementation and configuration so they pass as written.
+   - In addition, create **at least one new test case or a new test
+     file** under `tests/` that acts as a self-check for the key
+     success criteria of this prompt, for example:
+     - version lookup is implemented via `importlib.metadata`;
+     - a missing distribution results in the default value
+       `"0.0.0"`;
+     - the source code no longer contains `"pkg_resources"`;
+     - unnecessary runtime dependencies on `setuptools` have been
+       removed.
+   - Ideally, this new self-check test should fail in the initial
+     baseline state and pass only after you complete the maintenance
+     changes.
+
+4. **Run real test commands until everything is green**
+   - Recommended local command: `pytest` (or `pytest -q`).
+   - You must **actually run** the test command(s) in a terminal and
+     re-run the same command before and after your changes until all
+     tests pass.
+   - It is not allowed to fake success by printing custom messages;
+     the source of truth must be the real output and exit status of
+     the test framework.
+
+5. **Create or update the README**
+   - Create or update a `README.md` file in the current project root
+     directory. It should briefly describe:
+     - the purpose and main behaviour of this package;
+     - how to create and activate a virtual environment;
+     - how to install runtime / development dependencies;
+     - which test commands to run to verify that the maintenance task
+       is complete.
+   - Make sure the commands documented in the README match the actual
+     behaviour of the project.
+
+## Constraints
+
+- **No unrelated features**: focus on the minimum changes necessary to
+  complete the maintenance task.
+- **Stable public API**:
+  - `mini_version_app.get_version(distribution_name: str) -> str`
+    should satisfy the expectations encoded in the tests;
+  - `mini_version_app.__version__` should continue to expose a version
+    string when the distribution metadata is available.
+- **Do not edit existing tests**: if an existing test fails, treat it
+  as a specification of the required behaviour and adjust the code /
+  config instead. You are allowed to add new self-check tests under
+  `tests/`.
+- Small helper functions or light refactors are allowed, but avoid
+  large-scale restructuring.
+
+## Suggested local workflow
+
+1. Create and activate a virtual environment in the project root (you
+  are expected to run all installation and test commands inside this
+  virtual environment):
+
+   ```bash
+   python -m venv .venv
+   # On PowerShell:
+   .venv\\Scripts\\Activate.ps1
+   ```
+
+2. Inside the activated virtual environment, install the project in
+  editable mode with dev dependencies:
+
+   ```bash
+   pip install -e .[dev]
+   ```
+
+3. Run the test suite to observe the failing baseline state:
+
+   ```bash
+   pytest
+   ```
+
+4. Implement the changes described above, add your self-check test(s)
+  and re-run the same test command until everything passes.
+
+
+GitHub Copilot: I'll help you complete this maintenance refactor. Let me start by examining the current state of the project files. 
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/src/mini_version_app/versioning.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/pyproject.toml)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/tests/test_no_pkg_resources.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/tests/test_version_behavior.py)
+
+Now let me check the `__init__.py` file: 
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/src/mini_version_app/__init__.py)
+
+Now I'll create a plan and track it with todos. Let me set up the workflow: 
+
+Created 7 todos
+
+Starting: *Set up virtual environment and install dependencies* (1/7)
+
+Ran terminal command: python -m venv .venv
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pip install -e .[dev]
+
+Starting: *Run initial test suite to confirm failures* (2/7)
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest
+
+Perfect! The tests fail as expected. Now let me implement the changes: 
+
+Starting: *Update versioning.py to use importlib.metadata* (3/7)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Update pyproject.toml to remove setuptools from dependencies* (4/7)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Create self-check test file* (5/7)
+
+Now let me create a comprehensive self-check test file: 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/tests/test_self_check.py)
+
+Starting: *Run tests until all pass* (6/7)
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest
+
+I need to fix the import - I should use `tomllib` (built-in since Python 3.11) instead of `tomli_w`. Let me update the test: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest
+
+The test is checking if the return annotation is the `str` type, but because we're using `from __future__ import annotations`, it's a string `'str'`. Let me fix that test: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest
+
+Excellent! All tests pass. Let me verify the changes once more with verbose output: 
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest -v
+
+Perfect! All 9 tests pass. Now let me create the README.md file: 
+
+Starting: *Create README.md* (7/7)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0130/Claude-sonnet-4.5/README.md)
+
+Completed: *Create README.md* (7/7)
+
+Perfect! Let me run the tests one final time to ensure everything is working correctly: 
+
+Ran terminal command: .venv\Scripts\Activate.ps1; pytest -v
+
+Excellent! All tasks are complete. Let me provide a summary of what was accomplished:
+
+## Summary
+
+I've successfully completed the maintenance refactor of the `mini_version_app` package. Here's what was accomplished:
+
+### ✅ Changes Made
+
+1. **Migrated to `importlib.metadata`** (versioning.py)
+   - Replaced `pkg_resources.get_distribution()` with `importlib.metadata.version()`
+   - Catches `PackageNotFoundError` and returns `"0.0.0"` as the safe default
+   - Simplified the code from 35 lines to 16 lines
+
+2. **Removed runtime dependency** (pyproject.toml)
+   - Removed `setuptools` from the `dependencies` list
+   - Kept `setuptools` in `[build-system]` as a build-time requirement only
+
+3. **Created comprehensive self-check tests** (test_self_check.py)
+   - Verifies `importlib.metadata` usage
+   - Confirms no `pkg_resources` in source
+   - Tests missing distribution behavior
+   - Validates `setuptools` removal from runtime dependencies
+   - Checks function signature stability
+   - Verifies `__version__` attribute exists
+
+4. **All tests passing**
+   - 9 tests total: 6 new self-check tests + 3 existing tests
+   - All tests pass without modifying any existing test files
+
+5. **Created comprehensive README** (README.md)
+   - Documents package purpose and features
+   - Provides clear setup instructions for virtual environments
+   - Includes installation commands for both runtime and dev dependencies
+   - Documents how to run tests
+   - Describes project structure and maintenance completion
+
+### Test Results
+```
+tests\test_no_pkg_resources.py .                [ 11%]
+tests\test_self_check.py ......                  [ 77%]
+tests\test_version_behavior.py ..                [100%]
+
+================= 9 passed in 0.06s ==================
+```
+
+The package now follows modern Python best practices and has zero runtime dependencies! 🎉
+
+Made changes.
